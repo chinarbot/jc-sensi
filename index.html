@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JC Sensi</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at 50% 0,#3a1669,#080710 55%);color:#fff}.app{max-width:520px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;font-style:italic;font-size:20px}.brand b{color:#b268ff}.safe{border:1px solid #3a2468;border-radius:12px;padding:8px 12px;font-size:12px}.hero{text-align:center;padding:38px 0 24px}.logo{font-size:64px;font-weight:950;font-style:italic;letter-spacing:-4px;text-shadow:0 0 28px #9346ff}.logo b{color:#b268ff}.subtitle{color:#d7d2e6;letter-spacing:5px;font-size:12px}.panel{border:1px solid #3a2468;background:#160f29cc;border-radius:20px;padding:16px;margin:12px 0}.platforms,.levels{display:grid;grid-template-columns:1fr 1fr;gap:8px}.levels{grid-template-columns:repeat(3,1fr)}button,input{font:inherit}button{border:1px solid #4c2e80;border-radius:12px;padding:12px;background:#0e0a1b;color:#d4cfe3;font-weight:800}button.active,button.primary{background:linear-gradient(100deg,#7629d7,#b04bff);color:white;border:0}.field{width:100%;margin-top:10px;border:1px solid #3a2468;border-radius:12px;padding:14px;background:#0e0a1b;color:white;outline:none}.row{display:flex;align-items:center;gap:10px;border-bottom:1px solid #30204e;padding:10px 3px}.row:last-child{border:0}.row label{flex:1}.track{flex:1;height:7px;background:#26183f;border-radius:10px;overflow:hidden}.track i{display:block;height:100%;background:linear-gradient(90deg,#7629d7,#b04bff)}.value{min-width:54px;text-align:center;background:#9b43e8;border-radius:9px;padding:7px;font-weight:900}.actions{display:grid;gap:8px}.toast{text-align:center;color:#c9a0ff;min-height:20px}.foot{text-align:center;color:#756e8a;font-size:11px;margin-top:24px}
+</style>
+</head>
+<body><main class="app">
+<div class="top"><div class="brand">JC <b>Sensi</b></div><div class="safe">100% Seguro</div></div>
+<section class="hero"><div class="logo">JC <b>Sensi</b></div><div class="subtitle">GERADOR DE SENSI</div></section>
+<section class="panel">
+<h3>Plataforma</h3>
+<div class="platforms"><button id="android" class="active">Android</button><button id="ios">iOS</button></div>
+<input id="model" class="field" placeholder="Modelo do celular — ex.: Galaxy A54">
+</section>
+<section class="panel"><h3>Modo da Sensi</h3><div class="levels"><button data-mode="Baixa">Baixa</button><button data-mode="Média" class="active">Média</button><button data-mode="Alta">Alta</button></div></section>
+<section class="panel"><h3>DPI</h3><input id="dpi" class="field" inputmode="numeric" maxlength="3" placeholder="DPI (opcional)"></section>
+<section class="panel"><h3>Configurações</h3><div id="list"></div></section>
+<div class="actions"><button id="generate" class="primary">Gerar Nova Sensi</button><button id="copy">Copiar Tudo</button></div><div id="toast" class="toast"></div>
+<div class="foot">JC SESN · GERADOR DE SENSIBILIDADE</div>
+</main>
+<script>
+let platform='Android',mode='Média',model='',values=[];
+const items=['Geral','Red Dot','2x','4x','AWM','Olhadinha'];
+const base=[190,178,150,130,100,108];
+function cl(n,a,b){return Math.max(a,Math.min(b,n)}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;setTimeout(()=>e.textContent='',2300)}
+function generate(){
+ model=document.getElementById('model').value.trim();
+ if(!model){toast('Digite o modelo do celular');render();return}
+ const d=+(document.getElementById('dpi').value||420);
+ const f=d>0?cl(Math.sqrt(420/d),.7,1.4):1;
+ const shift={Baixa:-32,Média:-16,Alta:0}[mode];
+ values=base.map((n,i)=>cl(Math.round((n+shift+(i*2))*f),1,200));render();toast('Nova sensi gerada')
+}
+function render(){document.getElementById('list').innerHTML=values.length?items.map((n,i)=>`<div class="row"><label>${n}</label><div class="track"><i style="width:${values[i]/2}%"></i></div><span class="value">${values[i]}</span></div>`).join(''):'<div style="color:#9e97b3;text-align:center;padding:20px">Digite seu modelo para gerar</div>'}
+document.getElementById('android').onclick=()=>{platform='Android';android.className='active';ios.className='';model.placeholder='Modelo do celular — ex.: Galaxy A54'}
+document.getElementById('ios').onclick=()=>{platform='iOS';ios.className='active';android.className='';model.placeholder='Modelo — ex.: iPhone 15 Pro'}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-mode]').forEach(x=>x.className='');b.className='active';mode=b.dataset.mode});
+document.getElementById('generate').onclick=generate;
+document.getElementById('copy').onclick=async()=>{if(!values.length)return toast('Gere uma sensi primeiro');const text='JC SESN\nModelo: '+model+'\nPlataforma: '+platform+'\nModo: '+mode+'\n'+items.map((n,i)=>n+': '+values[i]).join('\n');try{await navigator.clipboard.writeText(text);toast('Sensi copiada')}catch(e){toast('Não foi possível copiar')}};
+render();
+</script></body></html>
